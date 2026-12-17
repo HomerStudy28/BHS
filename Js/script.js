@@ -118,60 +118,62 @@ const orders = [
   }
 ];
 
+const output = document.getElementById("output");
 
+function showCustomerOrders(id) {
+  const found = orders
+    .filter(o => o.customer && o.customer.id === id)
+    .map(o => `${o.orderId} (${o.status}) - ${o.customer.name}`);
 
-// 1. Find all orders for a specific customer (id === 408)
-const customerOrders = [];
-for (let i = 0; i < orders.length; i++) {
-  if (orders[i].customer && orders[i].customer.id === 408) {
-    customerOrders.push(orders[i]);
-  }
+  output.textContent = found.length
+    ? `Orders for customer ${id}:\n` + found.join("\n")
+    : `No orders found for customer ${id}.`;
 }
-console.log("Customer 408 orders:", customerOrders.map(o => o.orderId));
 
-// 2. Calculate total revenue across non-cancelled orders (with discount + shipping)
-let totalRevenue = 0;
-for (let i = 0; i < orders.length; i++) {
-  const order = orders[i];
-  if (order.status === "cancelled") {
-    continue;
-  }
+function showRevenue() {
+  const total = orders
+    .filter(o => o.status !== "cancelled")
+    .reduce((sum, order) => {
+      const subtotal = order.items
+        .filter(item => item.qty > 0)
+        .reduce((s, item) => s + item.price * item.qty, 0);
 
-  let subtotal = 0;
-  for (let j = 0; j < order.items.length; j++) {
-    const item = order.items[j];
-    if (item.qty > 0) {
-      subtotal += item.price * item.qty;
-    }
-  }
+      const discount = order.discount ? subtotal * (order.discount.percent / 100) : 0;
+      const shipping = order.shipping ? order.shipping.cost : 0;
+      return sum + subtotal - discount + shipping;
+    }, 0);
 
-  const discountAmount = order.discount ? subtotal * (order.discount.percent / 100) : 0;
-  const shippingCost = order.shipping ? order.shipping.cost : 0;
-  totalRevenue += subtotal - discountAmount + shippingCost;
+  output.textContent = `Total revenue (non-cancelled): $${total.toFixed(2)}`;
 }
-console.log("Total revenue:", totalRevenue.toFixed(2));
 
-// 3. Find every order containing SKU "KB-01"
-const ordersWithKb01 = [];
-for (let i = 0; i < orders.length; i++) {
-  for (let j = 0; j < orders[i].items.length; j++) {
-    if (orders[i].items[j].sku === "KB-01") {
-      ordersWithKb01.push(orders[i].orderId);
-      break; // Avoid duplicate order IDs if KB-01 ever appeared twice
-    }
-  }
+function showOrdersWithSku(sku) {
+  const found = orders
+    .filter(o => o.items.some(item => item.sku === sku))
+    .map(o => `${o.orderId} (${o.customer.name})`);
+
+  output.textContent = found.length
+    ? `Orders containing ${sku}:\n` + found.join("\n")
+    : `No orders found with SKU "${sku}".`;
 }
-console.log("Orders with KB-01:", ordersWithKb01);
 
-// 4. Group order IDs by status
-const ordersByStatus = {};
-for (let i = 0; i < orders.length; i++) {
-  const status = orders[i].status;
-  if (!ordersByStatus[status]) {
-    ordersByStatus[status] = [];
-  }
-  ordersByStatus[status].push(orders[i].orderId);
+function showGroupedByStatus() {
+  const grouped = orders.reduce((acc, order) => {
+    if (!acc[order.status]) acc[order.status] = [];
+    acc[order.status].push(order.orderId);
+    return acc;
+  }, {});
+
+  output.textContent = JSON.stringify(grouped, null, 2);
 }
-console.log("Orders by status:", ordersByStatus);
 
+function searchCustomer() {
+  const id = Number(document.getElementById("customerInput").value);
+  if (!id) return (output.textContent = "Please enter a customer ID.");
+  showCustomerOrders(id);
+}
 
+function searchSku() {
+  const sku = document.getElementById("skuInput").value.trim().toUpperCase();
+  if (!sku) return (output.textContent = "Please enter a SKU.");
+  showOrdersWithSku(sku);
+}
