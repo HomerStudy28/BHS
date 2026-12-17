@@ -1,20 +1,35 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JavaScript Practice</title>
-  <link rel="stylesheet" href="./Css/common.css">
-  <link rel="stylesheet" href="./Css/style.css">
-  
-  <script src="./Js/script3.js"></script>
+  <title>Simple Order Explorer</title>
 </head>
 <body>
-  <main class="container">
-    <h1>JavaScript Practice</h1>
-    <p id="message">Click the button to try JavaScript.</p>
-    <button id="change-message">Click me</button>
-  </main>
+
+  <h1>Order Explorer</h1>
+
+  <div>
+    <button onclick="showCustomerOrders(408)">Customer 408</button>
+    <button onclick="showRevenue()">Total Revenue</button>
+    <button onclick="showOrdersWithSku('KB-01')">Orders with KB-01</button>
+    <button onclick="showGroupedByStatus()">Group by Status</button>
+  </div>
+
+  <br>
+
+  <div>
+    <input type="number" id="customerInput" placeholder="Customer ID (e.g. 401)">
+    <button onclick="searchCustomer()">Find Customer</button>
+
+    <input type="text" id="skuInput" placeholder="SKU (e.g. MN-02)">
+    <button onclick="searchSku()">Find SKU</button>
+  </div>
+
+  <br>
+
+  <pre id="output">Click a button to see the result.</pre>
+
+  <script src="app.js"></script>
 
 </body>
 </html>
